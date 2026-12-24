@@ -14,7 +14,7 @@ Meal Scan is a bilingual (English and Greek), mobile-first Progressive Web App (
 
 ## What you can do
 
-- **Meal photo recognition:** Photograph a meal or choose an image. A local SigLIP vision model suggests matches across 147 food types, including Greek dishes; unclear or non-food photos are rejected rather than being assigned a random guess.
+- **Meal photo recognition:** Photograph a meal or choose an image. A local SigLIP vision model suggests matches across 177 food types, including Greek dishes; unclear or non-food photos are rejected rather than being assigned a random guess.
 - **Review before saving:** Choose the suggested food or enter it manually, and confirm the estimated portion and energy.
 - **Personal diary:** Review dates, recorded meals, an adjustable illustrative daily energy reference and weight history.
 - **My fridge:** Photograph visible ingredients or choose ingredients manually. Confirm the results and explore combinations for snacks and meals.
@@ -53,7 +53,7 @@ Models and sources: [Google SigLIP](https://huggingface.co/google/siglip-base-pa
 
 ## Ελληνικά
 
-Το Meal Scan είναι ένα προσωπικό, δίγλωσσο ημερολόγιο γευμάτων για ενήλικες. Η έκδοση 4 συγκρίνει την εικόνα με 147 τύπους φαγητού, συμπεριλαμβανομένων ελληνικών πιάτων, και δεν εμφανίζει εικασίες σε ασαφείς ή άσχετες εικόνες.
+Το Meal Scan είναι ένα προσωπικό, δίγλωσσο ημερολόγιο γευμάτων για ενήλικες. Η έκδοση 4 συγκρίνει την εικόνα με 177 τύπους φαγητού, συμπεριλαμβανομένων ελληνικών πιάτων, και δεν εμφανίζει εικασίες σε ασαφείς ή άσχετες εικόνες.
 
 - Φωτογράφισε το γεύμα και επιβεβαίωσε ή διόρθωσε τις ενδεικτικές θερμίδες και την ποσότητα.
 - Δες το ημερολόγιο, την ιστορική καταγραφή βάρους και την επεξεργάσιμη αναφορά ενέργειας.
@@ -98,3 +98,9 @@ The binary embeddings consist of fixed public text descriptions only. To regener
 The full preview now shows all of the photo. If the full-image recognition is uncertain, two central crops are evaluated locally with unchanged primary rejection and strict recovery criteria. The user still selects and confirms every result. The app displays v5 and checks for service-worker updates when reopened while preserving diary data; an update button reloads without clearing personal data.
 
 Extended regression: six independent stuffed-vegetable photos, including mixed gemista, peppers, tomatoes and two stuffed zucchini photos, all included the intended dish in suggestions (five top-ranked). All previous 15 food and two rejection photos retained results. Browser verified correct recognition of a stuffed-vegetable example, full framing recovery and plant rejection, and updating an existing test diary retained its prior entry. 13 automated checks passed. No original user photo, screenshot, or derived test image is included.
+
+## Version 6: Greek cooked dishes
+
+Expanded the public text-only recognition catalog by 30 familiar Greek foods, including roasted vegetables, ladera, okra, gigantes, stews, giouvetsi and regional baked dishes. All photos remain on-device. Uncertain dishes remain optional candidates without any uncalibrated percentage. Previous diary and service-worker update behavior remain intact.
+
+Local regression included independent briam and giouvetsi photographs, earlier stuffed-vegetable classes, common meals, and two unrelated non-food images. Specific stuffed zucchini is now a separate catalog choice. All unrelated photos still rejected. These are small-sample QA checks, not a universal recognition guarantee. No user photographs or image fixtures are distributed.

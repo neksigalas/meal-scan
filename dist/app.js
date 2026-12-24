@@ -1,8 +1,8 @@
-import {DEFAULT_BUDGET,validBody,bmi,estimatedBudget,localDate,shiftDate,dateObject,dayMeals,totals,estimateKcal,validMeal,applyWeight,saveEntry} from './core.js?v=5';
-import {FOOD_LIST,FRIDGE_IDEAS,foodByName,localizedFoodName,localizedMealName} from './foods.js?v=5';
-import {getLanguage,locale,tr,translateNumber,initStatic,translateStatic,bindLanguageSwitch,updateSwitch,syncLanguage} from './i18n.js?v=5';
-import {thumbnail,recognize} from './scan.js?v=5';
-import {FRIDGE_INGREDIENTS,rankFridgeIdeas,scanFridge} from './fridge.js?v=5';
+import {DEFAULT_BUDGET,validBody,bmi,estimatedBudget,localDate,shiftDate,dateObject,dayMeals,totals,estimateKcal,validMeal,applyWeight,saveEntry} from './core.js?v=6';
+import {FOOD_LIST,FRIDGE_IDEAS,foodByName,localizedFoodName,localizedMealName} from './foods.js?v=6';
+import {getLanguage,locale,tr,translateNumber,initStatic,translateStatic,bindLanguageSwitch,updateSwitch,syncLanguage} from './i18n.js?v=6';
+import {thumbnail,recognize} from './scan.js?v=6';
+import {FRIDGE_INGREDIENTS,rankFridgeIdeas,scanFridge} from './fridge.js?v=6';
 const $=id=>document.getElementById(id);
 const PROFILE='kcalframe-profile-v1',MEALS='kcalframe-meals-v1';
 function load(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value===null?fallback:value;}catch{return fallback;}}

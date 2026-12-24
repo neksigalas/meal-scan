@@ -1,4 +1,4 @@
-import {FRIDGE_IDEAS} from './foods.js?v=5';
+import {FRIDGE_IDEAS} from './foods.js?v=6';
 // Only unambiguous supported COCO food/object labels are mapped to our ingredient catalog.
 const labels={apple:'manual_apple',banana:'manual_banana',orange:'manual_orange',carrot:'manual_carrot',broccoli:'manual_broccoli'};
 export function detectedIngredients(outputs,threshold=.55){
