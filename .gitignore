@@ -4,3 +4,9 @@ node_modules/
 .openai/
 *.log
 .DS_Store
+
+models/
+deps/
+taxonomy.json
+samples/
+qa-scores.json

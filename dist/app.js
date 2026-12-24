@@ -1,8 +1,8 @@
-import {DEFAULT_BUDGET,validBody,bmi,estimatedBudget,localDate,shiftDate,dateObject,dayMeals,totals,estimateKcal,validMeal,applyWeight,saveEntry} from './core.js';
-import {FOOD_LIST,FRIDGE_IDEAS,foodByName,localizedFoodName,localizedMealName} from './foods.js';
-import {getLanguage,locale,tr,translateNumber,initStatic,translateStatic,bindLanguageSwitch,updateSwitch,syncLanguage} from './i18n.js';
-import {thumbnail,recognize} from './scan.js';
-import {FRIDGE_INGREDIENTS,rankFridgeIdeas,scanFridge} from './fridge.js';
+import {DEFAULT_BUDGET,validBody,bmi,estimatedBudget,localDate,shiftDate,dateObject,dayMeals,totals,estimateKcal,validMeal,applyWeight,saveEntry} from './core.js?v=5';
+import {FOOD_LIST,FRIDGE_IDEAS,foodByName,localizedFoodName,localizedMealName} from './foods.js?v=5';
+import {getLanguage,locale,tr,translateNumber,initStatic,translateStatic,bindLanguageSwitch,updateSwitch,syncLanguage} from './i18n.js?v=5';
+import {thumbnail,recognize} from './scan.js?v=5';
+import {FRIDGE_INGREDIENTS,rankFridgeIdeas,scanFridge} from './fridge.js?v=5';
 const $=id=>document.getElementById(id);
 const PROFILE='kcalframe-profile-v1',MEALS='kcalframe-meals-v1';
 function load(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value===null?fallback:value;}catch{return fallback;}}
@@ -88,8 +88,11 @@ $('grams').addEventListener('input',updateKcal);$('calories').addEventListener('
 async function openMeal(file=null,entry=null,preset=null){const token=++scanToken;editing=entry;chosenFood=null;manualKcal=!!entry;clearPhoto();$('mealForm').reset();show($('candidates'),false);$('candidates').replaceChildren();show($('scanStatus'),false);show($('mealError'),false);show($('deleteMeal'),!!entry);$('mealTitle').textContent=entry?tr("Επεξεργασία γεύματος","Edit meal"):tr("Το γεύμα σου","Your meal");$('saveMeal').textContent=entry?tr("Αποθήκευση αλλαγών","Save changes"):tr("Καταχώριση γεύματος","Log meal");$('estimateNote').textContent=tr("Επιβεβαίωσε ή διόρθωσε την ποσότητα και την ενέργεια πριν αποθηκεύσεις.","Confirm or correct the portion and energy before saving.");
 if(entry){$('foodName').value=displayName(entry);$('grams').value=entry.grams??'';$('calories').value=entry.kcal;}else if(preset){chooseFood(preset);$('estimateNote').textContent=tr('Οι υπολογισμένες θερμίδες αφορούν την ενδεικτική μερίδα. Άλλαξε ποσότητα ή kcal και επιβεβαίωσε μόνο αν το έφαγες.','The estimated energy is based on the example portion. Adjust the portion or kcal and confirm only if you ate it.');}if(!$('mealDialog').open)$('mealDialog').showModal();
 if(!file)return;
-try{const temporary=await thumbnail(file);if(token!==scanToken)return;photo=temporary;$('mealPreview').src=photo;show($('mealPreview'));show($('scanStatus'));$('scanStatus').textContent=tr("Αναγνωρίζεται η φωτογραφία. Την πρώτη φορά κατεβαίνει το μοντέλο στη συσκευή (περίπου 60 MB, συν τη βιβλιοθήκη). Μπορείς να γράψεις το γεύμα χειροκίνητα.","Recognising your photo. On first use, the model downloads to your device (about 60 MB, plus the library). You can enter the meal manually.");
-const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),120000));const candidates=await Promise.race([recognize(photo),timeout]);if(token!==scanToken||!$('mealDialog').open)return;const buttons=candidates.map(({food,prob})=>{const b=el('button','candidate',foodName(food)+' · '+Math.round(prob*100)+'%');b.type='button';b.dataset.key=food.key;b.onclick=()=>chooseFood(food);return b;});$('candidates').replaceChildren(...buttons);show($('candidates'));$('scanStatus').textContent=candidates[0].prob<.4?tr("Χαμηλή βεβαιότητα. Επίλεξε ή γράψε το σωστό τρόφιμο.","Low confidence. Choose or enter the correct food."):tr("Πιθανή αναγνώριση. Επιβεβαίωσε ή διόρθωσε το τρόφιμο.","Likely match. Confirm or correct the food.");if(!$('foodName').value&&candidates[0].prob>=.4)chooseFood(candidates[0].food);
+try{const temporary=await thumbnail(file);if(token!==scanToken)return;photo=temporary;$('mealPreview').src=photo;show($('mealPreview'));show($('scanStatus'));$('scanStatus').textContent=tr("Αναγνωρίζεται η φωτογραφία. Την πρώτη φορά κατεβαίνει το μοντέλο στη συσκευή (περίπου 95 MB, συν τη βιβλιοθήκη). Μπορείς να γράψεις το γεύμα χειροκίνητα.","Recognising your photo. On first use, the model downloads to your device (about 95 MB, plus the library). You can enter the meal manually.");
+const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),180000));const {candidates,status}=await Promise.race([recognize(photo),timeout]);if(token!==scanToken||!$('mealDialog').open)return;
+const buttons=candidates.map(({food})=>{const b=el('button','candidate',foodName(food));b.type='button';b.dataset.key=food.key;b.onclick=()=>chooseFood(food);return b;});$('candidates').replaceChildren(...buttons);show($('candidates'),buttons.length>0);
+$('scanStatus').textContent=status==='unknown'?tr('Δεν αναγνωρίστηκε με ασφάλεια. Γράψε το τρόφιμο ή δοκίμασε μια πιο κοντινή, καθαρή φωτογραφία.','No reliable match. Enter the food or try a closer, clearer photo.'):status==='ambiguous'?tr('Βρέθηκαν παρόμοια φαγητά. Πάτησε το σωστό ή γράψε το όνομά του.','Several similar foods were found. Tap the correct one or enter its name.'):tr('Πιθανή αντιστοίχιση. Πάτησε το σωστό τρόφιμο για να δεις την ενδεικτική ενέργεια.','Possible match. Tap the correct food to see its estimated energy.');
+// Never automatically fill a guessed food or calories: a photo cannot establish portions or ingredients.
 }catch(err){if(token!==scanToken||!$('mealDialog').open)return;show($('scanStatus'));$('scanStatus').textContent=tr("Δεν ολοκληρώθηκε η τοπική αναγνώριση. Μπορείς να προσθέσεις το γεύμα χειροκίνητα.","Local recognition could not finish. You can still add the meal manually.");}}
 function closeMeal(){scanToken++;clearPhoto();$('candidates').replaceChildren();show($('candidates'),false);if($('mealDialog').open)$('mealDialog').close();}
 $('closeMeal').onclick=closeMeal;$('mealDialog').addEventListener('cancel',e=>{e.preventDefault();closeMeal();});$('mealDialog').addEventListener('close',()=>{scanToken++;clearPhoto();});
@@ -101,4 +104,16 @@ $('settingsForm').onsubmit=e=>{e.preventDefault();const w=Number($('weightEdit')
 const openWeight=()=>{$('newWeight').value=profile.weight;$('weightDialog').showModal();};$('weightBtn').onclick=openWeight;$('weightHistoryBtn').onclick=openWeight;$('closeWeight').onclick=()=>$('weightDialog').close();$('weightForm').onsubmit=e=>{e.preventDefault();const w=Number($('newWeight').value);if(!validBody(w,profile.height))return;profile=applyWeight(profile,w);const saved=persist();$('weightDialog').close();render();if(saved)flash(tr("Νέο βάρος καταχωρίστηκε.","New weight logged."));};
 if(profile){profile.reference=estimatedBudget(profile.weight,profile.height);if(!profile.manualBudget)profile.budget=profile.reference;if(!Number.isFinite(profile.budget)||profile.budget<1000)profile.budget=DEFAULT_BUDGET;}
 initStatic();translateStatic();renderFoodOptions();bindLanguageSwitch($('languageBtn'),()=>{renderFoodOptions();render();if($('settingsDialog').open)settingsReference();});window.addEventListener('pageshow',()=>{syncLanguage();translateStatic();updateSwitch($('languageBtn'));renderFoodOptions();render();if($('settingsDialog').open)settingsReference();});render();const short=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{$('splash').classList.add('out');setTimeout(()=>show($('splash'),false),250);},short?0:1000);
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+// Check the shell version when reopening, without clearing the diary or reloading a meal in progress.
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ const hadController=!!navigator.serviceWorker.controller;
+ const update=$('refreshApp');
+ const announce=()=>{update.hidden=false;update.textContent=tr('Νέα έκδοση: ανανέωσε','New version: refresh');};
+ update.onclick=()=>location.reload();
+ if(hadController)navigator.serviceWorker.addEventListener('controllerchange',announce);
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+  reg.update().catch(()=>{});
+  window.addEventListener('pageshow',()=>reg.update().catch(()=>{}));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
+ }).catch(()=>{});
+}

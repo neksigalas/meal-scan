@@ -10,18 +10,18 @@ Meal Scan is a bilingual (English and Greek), mobile-first Progressive Web App (
 
 ![Meal Scan feature mockup showing dashboard and ingredient selection](docs/mockup.png)
 
-*Illustrative product mockup based on the actual Meal Scan v3 interface. All diary figures shown are fictional examples, not calorie targets or user data.*
+*Illustrative product mockup based on the actual Meal Scan interface (appearance unchanged in v4). All diary figures shown are fictional examples, not calorie targets or user data.*
 
 ## What you can do
 
-- **Meal photo recognition:** Photograph a meal or choose an image. An on-device model suggests matches within 101 food categories.
+- **Meal photo recognition:** Photograph a meal or choose an image. A local SigLIP vision model suggests matches across 147 food types, including Greek dishes; unclear or non-food photos are rejected rather than being assigned a random guess.
 - **Review before saving:** Choose the suggested food or enter it manually, and confirm the estimated portion and energy.
 - **Personal diary:** Review dates, recorded meals, an adjustable illustrative daily energy reference and weight history.
 - **My fridge:** Photograph visible ingredients or choose ingredients manually. Confirm the results and explore combinations for snacks and meals.
 - **Ingredient ideas:** Compare 23 sample recipes, see missing ingredients, adjust quantities and save only what you confirm.
 - **Greek or English:** Switch language at any time.
 
-Recognition is probabilistic and covers a limited list. The fridge detector supports only five visible foods: apple, banana, orange, carrot and broccoli. Other ingredients can be selected manually. Photos do not reveal exact amounts, oil or hidden ingredients.
+Recognition uses visual similarity across a limited list, not guaranteed percentages. It does not automatically choose a food or calories; tap the correct suggestion or enter the food manually. The fridge detector supports only five visible foods: apple, banana, orange, carrot and broccoli. Other ingredients can be selected manually. Photos do not reveal exact amounts, oil or hidden ingredients.
 
 ## Install the app
 
@@ -47,13 +47,13 @@ This generated example photograph was used in testing. Five supported visible it
 
 Meal Scan is an adult record-keeping tool, **not personalized dietary advice, a medical device or a prescription**. The initial editable energy reference uses fixed age and activity assumptions with the Mifflin–St Jeor equation; it is illustrative, not a limit or individual weight-loss goal. Energy and portion estimates are approximate. Check labels or an authoritative food database for specific products and confirm information yourself.
 
-Models and sources: [Swin Food-101](https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX), [YOLOS-tiny](https://huggingface.co/Xenova/yolos-tiny), [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/), [Transformers.js](https://huggingface.co/docs/transformers.js), [USDA FoodData Central](https://fdc.nal.usda.gov/).
+Models and sources: [Google SigLIP](https://huggingface.co/google/siglip-base-patch16-224) ([Xenova ONNX Q8 conversion](https://huggingface.co/Xenova/siglip-base-patch16-224/tree/4649052661e53c7000355844105f8a1792088239)), [YOLOS-tiny](https://huggingface.co/Xenova/yolos-tiny), [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/), [Transformers.js](https://huggingface.co/docs/transformers.js), [USDA FoodData Central](https://fdc.nal.usda.gov/).
 
 ---
 
 ## Ελληνικά
 
-Το Meal Scan είναι ένα προσωπικό, δίγλωσσο ημερολόγιο γευμάτων για ενήλικες.
+Το Meal Scan είναι ένα προσωπικό, δίγλωσσο ημερολόγιο γευμάτων για ενήλικες. Η έκδοση 4 συγκρίνει την εικόνα με 147 τύπους φαγητού, συμπεριλαμβανομένων ελληνικών πιάτων, και δεν εμφανίζει εικασίες σε ασαφείς ή άσχετες εικόνες.
 
 - Φωτογράφισε το γεύμα και επιβεβαίωσε ή διόρθωσε τις ενδεικτικές θερμίδες και την ποσότητα.
 - Δες το ημερολόγιο, την ιστορική καταγραφή βάρους και την επεξεργάσιμη αναφορά ενέργειας.
@@ -74,7 +74,7 @@ npm test
 python3 -m http.server 8080 --directory dist
 ```
 
-Open `http://localhost:8080`. Use HTTPS for a hosted version to enable PWA installation and camera access. The static `dist/` directory is directly deployable to a suitable static hosting service. The online model and runtime libraries need a connection on first load. No recognition API key is required.
+Open `http://localhost:8080`. Use HTTPS for a hosted version to enable PWA installation and camera access. The static `dist/` directory is directly deployable to a suitable static hosting service. The online model and runtime libraries need a connection on first load. No recognition API key is required. Meal recognition first loads approximately 95 MB of vision weights plus the runtime; the photo never leaves your device.
 
 ### Source structure
 
@@ -85,4 +85,16 @@ Open `http://localhost:8080`. Use HTTPS for a hosted version to enable PWA insta
 - `tests.mjs` — automated arithmetic, diary, catalog and ingredient-matching checks.
 - `docs/` — product mockup and generated example photograph.
 
-The model weights remain under their respective licenses (Swin Food-101 and YOLOS-tiny: Apache-2.0). Online runtime libraries and data sources retain their respective licenses. No credentials, account data, private application data or image test fixtures are included.
+The model weights remain under their respective licenses (SigLIP and YOLOS-tiny: Apache-2.0). Online runtime libraries and data sources retain their respective licenses. No credentials, account data, private application data or image test fixtures are included.
+
+## Recognition QA, v4
+
+December 24, 2026: 15 real food photos were tested with the exact q8 vision model and JS filtering (matching intended type among suggestions for all 15; 12 top-ranked, three ambiguous); two unrelated images rejected. Eight photos were checked in the actual browser WASM runtime, and gallery/Greek unknown-image flow were verified. All 12 automated logic tests pass. A small sample is not a general accuracy claim and actual weights/calories remain estimates.
+
+The binary embeddings consist of fixed public text descriptions only. To regenerate, download the text_model_uint8.onnx and tokenizer.json from the immutable Xenova ONNX revision into models/, install NumPy, onnxruntime==1.22.0 and tokenizers==0.21.1, then run node scripts/make-taxonomy.mjs > taxonomy.json followed by python scripts/build-food-embeddings.py. Do not commit generated model downloads, user photos or personal data.
+
+## Version 5: framing and reliable updates
+
+The full preview now shows all of the photo. If the full-image recognition is uncertain, two central crops are evaluated locally with unchanged primary rejection and strict recovery criteria. The user still selects and confirms every result. The app displays v5 and checks for service-worker updates when reopened while preserving diary data; an update button reloads without clearing personal data.
+
+Extended regression: six independent stuffed-vegetable photos, including mixed gemista, peppers, tomatoes and two stuffed zucchini photos, all included the intended dish in suggestions (five top-ranked). All previous 15 food and two rejection photos retained results. Browser verified correct recognition of a stuffed-vegetable example, full framing recovery and plant rejection, and updating an existing test diary retained its prior entry. 13 automated checks passed. No original user photo, screenshot, or derived test image is included.

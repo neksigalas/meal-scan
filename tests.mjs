@@ -14,3 +14,15 @@ test('ingredient matching puts complete recipes first and never fabricates ingre
 test('only actual supported detections pass confidence threshold, deduplicated',()=>{assert.deepEqual(detectedIngredients([{label:'apple',score:.8},{label:'apple',score:.9},{label:'banana',score:.2},{label:'person',score:.99},{label:'carrot',score:.76},{label:'orange',score:NaN}]),[{key:'manual_apple',score:.9},{key:'manual_carrot',score:.76}]);assert.deepEqual(detectedIngredients(null),[]);});
 
 test('at least three complete fridge ideas for full-fridge supported produce detections',()=>{const selected=new Set(['manual_apple','manual_banana','manual_orange','manual_carrot','manual_broccoli']);const matches=rankFridgeIdeas(selected);const complete=matches.filter(x=>x.complete);assert(complete.length>=3);assert(complete.every(x=>x.missing.length===0));assert.equal(complete.slice(0,3).length,3);assert(matches.slice(0,3).every(x=>x.complete));});
+import {rankFoodScores,similarities} from './dist/scan.js';
+test('photo analysis refuses near-uniform, invalid or nonfood scores',()=>{assert.equal(rankFoodScores([{key:'garlic_bread',score:.01},{key:'pizza',score:.01}]).status,'unknown');assert.deepEqual(rankFoodScores([{key:'garlic_bread',score:.01}]).candidates,[]);assert.equal(rankFoodScores([{key:'pizza',score:.07},{key:'other_panel',score:.11}]).status,'unknown');assert.equal(rankFoodScores([{key:'pizza',score:NaN}]).status,'unknown');assert.deepEqual(similarities([1],['pizza'],[1]),[]);});
+test('photo analysis presents close competing dishes without pretending probabilities',()=>{let a=rankFoodScores([{key:'manual_gyros',score:.083},{key:'manual_wrap',score:.081},{key:'garlic_bread',score:.009},{key:'other_person',score:.025}]);assert.equal(a.status,'ambiguous');assert.deepEqual(a.candidates.map(c=>c.food.key),['manual_gyros','manual_wrap']);assert(!('prob' in a.candidates[0]));a=rankFoodScores([{key:'pizza',score:.093},{key:'other_nonfood',score:.03},{key:'lasagna',score:.05}]);assert.equal(a.status,'possible');assert.equal(a.candidates[0].food.key,'pizza');});
+import {combineCloseupResults} from './dist/scan.js';
+test('close-up recovery requires a strong local match and never overrides a known full photo',()=>{
+ const full={status:'unknown',candidates:[]};
+ const weak={status:'possible',candidates:[{food:{key:'pizza'},score:.095}]};
+ assert.equal(combineCloseupResults(full,[weak]).status,'unknown');
+ assert.equal(combineCloseupResults(full,[weak,weak]).status,'ambiguous');
+ assert.equal(combineCloseupResults(full,[{status:'possible',candidates:[{food:{key:'manual_gemista'},score:.13}]}]).candidates[0].food.key,'manual_gemista');
+ assert.equal(combineCloseupResults(weak,[{status:'unknown',candidates:[]}]),weak);
+});
