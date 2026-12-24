@@ -1,5 +1,5 @@
-const CACHE='kcalframe-v8';
-const ASSETS=['./','./index.html','./style.css?v=6','./app.js?v=6','./core.js?v=6','./i18n.js?v=6','./foods.js?v=6','./fridge.js?v=6','./scan.js?v=6','./food-embedding-keys.json?v=6','./food-embeddings.bin?v=6','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest','./sources.html'];
+const CACHE='kcalframe-v9';
+const ASSETS=['./','./index.html','./style.css?v=7','./app.js?v=7','./core.js?v=7','./i18n.js?v=7','./foods.js?v=7','./fridge.js?v=7','./scan.js?v=7','./world-embedding-keys.json?v=7','./world-embeddings.bin?v=7','./world-foods.js?v=7','./usda-reference.js?v=7','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest','./sources.html'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('kcalframe-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

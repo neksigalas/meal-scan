@@ -26,3 +26,22 @@ test('close-up recovery requires a strong local match and never overrides a know
  assert.equal(combineCloseupResults(full,[{status:'possible',candidates:[{food:{key:'manual_gemista'},score:.13}]}]).candidates[0].food.key,'manual_gemista');
  assert.equal(combineCloseupResults(weak,[{status:'unknown',candidates:[]}]),weak);
 });
+import {WORLD_FOODS} from './dist/world-foods.js';
+import {USDA_REFERENCE} from './dist/usda-reference.js';
+import {rankWorldwideScores,quantizedSimilarities} from './dist/scan.js';
+test('worldwide entries are real distinct catalog keys, bilingual contextual names, no invented calories',()=>{
+ assert.equal(WORLD_FOODS.length,2360);assert.equal(new Set(WORLD_FOODS.map(f=>f.key)).size,WORLD_FOODS.length);assert.equal(new Set(WORLD_FOODS.map(f=>f.en.toLowerCase())).size,WORLD_FOODS.length);
+ assert.equal(USDA_REFERENCE.length,5342);assert.equal(new Set(WORLD_FOODS.map(f=>f.region)).size,20);
+ for(const f of WORLD_FOODS){assert(f.en&&f.name);if(Number.isFinite(f.kcal100))assert(USDA_REFERENCE.some(r=>r.fdcId===f.fdcId&&r.kcal100===f.kcal100));else assert.equal(f.kcal100,null);}
+});
+test('quantized cosine retrieval rejects negatives and retains high-quality known candidates',()=>{
+ const v=new Float32Array(768);v[0]=1;const data=new Int8Array(768);data[0]=100;
+ assert(Math.abs(quantizedSimilarities(v,['pizza'],data,[.01])[0].score-1)<1e-6);
+ assert.equal(quantizedSimilarities([1],['pizza'],data,[.01]).length,0);
+ const extra=WORLD_FOODS.find(f=>f.en==='Chicken tikka masala');assert(extra);
+ assert.equal(rankWorldwideScores([{key:extra.key,score:.08},{key:'other_food',score:.01}]).status,'unknown');
+ assert.equal(rankWorldwideScores([{key:extra.key,score:.1},{key:'other_panel',score:.12}]).status,'unknown');
+ const r=rankWorldwideScores([{key:extra.key,score:.12},{key:'manual_chicken',score:.085},{key:'other_food',score:.03}]);
+ assert.equal(r.status,'ambiguous');assert.equal(r.candidates[0].food.key,extra.key);
+ assert(r.candidates.some(x=>x.food.key==='manual_chicken'));assert(!('prob' in r.candidates[0]));
+});

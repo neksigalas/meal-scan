@@ -1,3 +1,4 @@
+import {WORLD_FOODS} from './world-foods.js?v=7';
 // Original Food-101 food catalog retained for existing saved meals. The expanded catalog is used by local SigLIP vision matching.
 // Values are illustrative, rounded estimates for generic dishes; not measured or a verified FDC record.
 // [model label, Greek display name, approximate kcal/100g, assumed portion g].
@@ -45,9 +46,11 @@ export const FRIDGE_IDEAS=fridgeRecipes.map(([key,name,en,category,parts])=>{
  const total=ingredients.reduce((sum,p)=>sum+p.food.kcal100*p.grams/100,0);
  return {key,name,en,category,ingredients,portion,kcal100:total*100/portion,kcal:Math.round(total)};
 });
-export const FOOD_LIST=[...BASE_FOODS,...FRIDGE_IDEAS];
+export const FOOD_LIST=[...BASE_FOODS,...WORLD_FOODS,...FRIDGE_IDEAS];
+const FOODS_BY_KEY=new Map(FOOD_LIST.map(f=>[f.key,f]));
 export const cleanName=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-export function foodByName(name){const x=cleanName(name);return FOOD_LIST.find(f=>cleanName(f.name)===x||cleanName(localizedFoodName(f,'en'))===x)||null;}
+export function foodByName(name){return foodsByName().get(cleanName(name))||null;}
+let nameMap;function foodsByName(){if(!nameMap){nameMap=new Map();for(const f of FOOD_LIST){for(const key of [cleanName(f.name),cleanName(localizedFoodName(f,'en'))])if(!nameMap.has(key))nameMap.set(key,f);}}return nameMap;}
 
 // English labels for all recognised classes and every manual Greek-food suggestion.
 const englishExceptions={
@@ -56,5 +59,5 @@ const englishExceptions={
 'manual_briam':'Briam (Greek roasted vegetables)','manual_ladera':'Vegetables in tomato sauce','manual_imam':'Imam bayildi eggplant','manual_papoutsakia':'Papoutsakia stuffed eggplant','manual_arakas':'Greek pea stew','manual_bamies':'Greek okra stew','manual_gigantes':'Gigantes baked giant beans','manual_zucchini_egg':'Stuffed zucchini with egg lemon sauce','manual_chicken_tomato':'Chicken in tomato sauce','manual_beef_tomato':'Beef in tomato sauce','manual_stifado':'Greek beef and onion stew','manual_giouvetsi':'Giouvetsi orzo and meat','manual_soutzoukakia':'Soutzoukakia meatballs in tomato sauce','manual_bifteki':'Greek grilled beef patties','manual_fish_plaki':'Greek fish baked in tomato sauce','manual_shrimp_saganaki':'Shrimp saganaki','manual_saganaki':'Fried saganaki cheese','manual_baked_feta':'Baked feta cheese','manual_fava':'Greek fava split pea puree','manual_melitzanosalata':'Greek eggplant dip','manual_taramosalata':'Greek fish roe dip','manual_dakos':'Cretan dakos','manual_koulouri':'Sesame bread ring','manual_loukoumades':'Loukoumades honey dough balls','manual_galaktoboureko':'Galaktoboureko custard pie','manual_loukaniko':'Grilled sausage','manual_kokoretsi':'Kokoretsi','manual_kontorsouvli':'Kontosouvli spit roasted pork','manual_potato_stew':'Potato stew in tomato sauce','manual_horta':'Boiled Greek greens'
 };
 export function localizedFoodName(food,lang='el'){if(!food)return '';if(lang!=='en')return food.name;return food.en||englishExceptions[food.key]||food.key.replaceAll('_',' ').replace(/^./,m=>m.toUpperCase());}
-export function foodByKey(key){return FOOD_LIST.find(f=>f.key===key)||null;}
+export function foodByKey(key){return FOODS_BY_KEY.get(key)||null;}
 export function localizedMealName(entry,lang='el'){const food=foodByKey(entry.foodKey)||(entry.foodKey===undefined?foodByName(entry.name):null);return food?localizedFoodName(food,lang):entry.name;}

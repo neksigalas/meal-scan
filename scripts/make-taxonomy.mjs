@@ -100,5 +100,5 @@ const negatives={
  other_food:'a mixed meal of several different foods that cannot be identified as one dish',
  other_packaged:'a packaged food with a wrapper, label or carton',
 };
-const catalog=FOOD_LIST.filter(f=>!f.key.startsWith('fridge_')).map(f=>({key:f.key,label:(special[f.key]||localizedFoodName(f,'en')).toLowerCase(),alt:localizedFoodName(f,'en').toLowerCase()}));
+const catalog=FOOD_LIST.filter(f=>!f.key.startsWith('fridge_')&&!f.key.startsWith('world_')).map(f=>({key:f.key,label:(special[f.key]||localizedFoodName(f,'en')).toLowerCase(),alt:localizedFoodName(f,'en').toLowerCase()}));
 console.log(JSON.stringify([...catalog,...Object.entries(negatives).map(([key,label])=>({key,label}))]))

@@ -10,6 +10,10 @@ export function syncLanguage(){current=readLang();return current;}
 export const translateNumber=n=>Number(n).toLocaleString(locale(),{maximumFractionDigits:1});
 
 export const STATIC={
+'Ο διεθνής κατάλογος βασίζεται στα ':'The international catalog is adapted from ',
+' (CC BY-SA 4.0, προσαρμοσμένα ονόματα, κατηγορίες και περιγραφές). Οι διατροφικές αναφορές προέρχονται από USDA FoodData Central FNDDS 2021–23 (CC0). Δεν υπολογίζονται αυτόματα θερμίδες όταν δεν υπάρχει διαθέσιμη διατροφική αντιστοίχιση.':' (CC BY-SA 4.0, adapted names, categories and descriptions). Nutrition references are from USDA FoodData Central FNDDS 2021–23 (CC0). Calories are not calculated automatically when no nutritional match is available.',
+'Διατροφική αναφορά USDA (αναζήτηση στα αγγλικά)':'USDA nutritional reference (search in English)',
+'π.χ. chicken curry':'e.g. chicken curry',
 'Το δικό σου ημερολόγιο γευμάτων και ενδεικτικής ενέργειας.':'Your personal meal diary and estimated energy tracker.',
 'Κάθε γεύμα, μία στιγμή.':'Every meal, a moment.',
 'Το ημερολόγιο φαγητού σου':'Your food diary',
@@ -83,7 +87,7 @@ export const STATIC={
 '. Ο ακριβέστερος προγραμματισμός απαιτεί ηλικία, φύλο, ύψος, βάρος και δραστηριότητα (':'. More accurate planning requires age, sex, height, weight and activity (',
 'Η αναγνώριση φωτογραφίας χρησιμοποιεί το μοντέλο ':'Photo recognition uses the ',
 ' (Apache-2.0) και ':' (Apache-2.0) model and ',
-'. Το μοντέλο συγκρίνει την εικόνα με 177 τύπους φαγητού, συμπεριλαμβανομένων ελληνικών πιάτων. Οι προτάσεις δεν είναι βεβαιότητα και η εφαρμογή δεν επιλέγει αυτόματα φαγητό ή θερμίδες. Η φωτογραφία παραμένει προσωρινά στη μνήμη κατά την αναγνώριση και διαγράφεται από τη μνήμη του app όταν αποθηκεύσεις ή ακυρώσεις. Δεν αποθηκεύεται ούτε αποστέλλεται σε διακομιστή.':'. The model compares the photo with 177 food types, including Greek dishes. Suggestions are not certainties and the app does not select a food or calories automatically. Photos are held temporarily in memory for recognition, then removed from the app when you save or cancel. They are never saved or uploaded to a server.',
+'. Το μοντέλο συγκρίνει την εικόνα με 2.537 τύπους φαγητού, συμπεριλαμβανομένων ελληνικών πιάτων. Οι προτάσεις δεν είναι βεβαιότητα και η εφαρμογή δεν επιλέγει αυτόματα φαγητό ή θερμίδες. Η φωτογραφία παραμένει προσωρινά στη μνήμη κατά την αναγνώριση και διαγράφεται από τη μνήμη του app όταν αποθηκεύσεις ή ακυρώσεις. Δεν αποθηκεύεται ούτε αποστέλλεται σε διακομιστή.':'. The model compares the photo with 2,537 food types, including Greek dishes. Suggestions are not certainties and the app does not select a food or calories automatically. Photos are held temporarily in memory for recognition, then removed from the app when you save or cancel. They are never saved or uploaded to a server.',
 'Οι ενδεικτικές τιμές ενέργειας είναι στρογγυλοποιημένες γενικές προσεγγίσεις για τυπικά τρόφιμα και ποσότητες, όχι ακριβή μέτρηση ή εγγυημένη εγγραφή από βάση δεδομένων. Για συγκεκριμένα προϊόντα έλεγξε την ετικέτα τους ή χρησιμοποίησε το ':'The illustrative energy values are rounded general estimates for typical foods and portions, not accurate measurements or guaranteed database records. For specific products, check the label or consult ',
 '. Διόρθωσε την ποσότητα και την ενέργεια πριν από την καταχώριση.':'. Correct the portion and energy before logging.',
 'Τα στοιχεία αποθηκεύονται στον τοπικό browser, μπορούν να χαθούν αν διαγράψεις τα δεδομένα του και δεν συγχρονίζονται. Για την πρώτη χρήση πρέπει να φορτωθούν τα αρχεία του μοντέλου και η βιβλιοθήκη από τρίτους· οι φωτογραφίες δεν αποστέλλονται εκεί και δεν αποθηκεύονται στο ημερολόγιο.':'Data is stored in this browser, may be lost if its data is cleared, and is not synchronised. The first use requires downloading the model and library from third parties; photos are never sent there or saved in the diary.',
